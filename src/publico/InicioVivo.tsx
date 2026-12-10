@@ -1,18 +1,10 @@
-import { useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react'
-import {
-  motion,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-} from 'motion/react'
-import { ArrowDown, Cake, CalendarCheck, Gift, MessageCircle, Sparkles, Star } from 'lucide-react'
-import { enlaceWhatsApp } from '@/compartido/whatsapp'
+import { useRef, type ReactNode } from 'react'
+import { motion, useScroll, useTransform } from 'motion/react'
+import { ArrowDown, Sparkles } from 'lucide-react'
 
 /**
  * Las secciones animadas de la portada: la portada con fotos que se mueven,
- * la cinta, los platos en movimiento, el collage del local y la tarjeta de
- * fidelidad.
+ * la cinta, los platos en movimiento y el collage del local.
  *
  * Las fotos viven en `public/img/inicio/`. Para cambiarlas basta con poner otra
  * foto con el MISMO nombre de archivo en esa carpeta: no hay que tocar código.
@@ -171,7 +163,7 @@ export function PortadaViva({
       </motion.div>
 
       <motion.a
-        href="#club"
+        href="#platos"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 2.2 }}
@@ -197,7 +189,6 @@ const CINTA = [
   'Terraza al aire libre',
   'Comedores privados',
   'Domicilios y para llevar',
-  'Club El Patio',
 ]
 
 export function Cinta() {
@@ -366,7 +357,7 @@ function FilaMovil({ fotos, haciaLaDerecha = false, duracion = 45 }: { fotos: ty
 
 export function PlatosEnMovimiento() {
   return (
-    <section className="overflow-hidden border-t border-oro-500/15 bg-onix-900/50 py-24 sm:py-28">
+    <section id="platos" className="scroll-mt-16 overflow-hidden border-t border-oro-500/15 bg-onix-900/50 py-24 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <Revelar className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <Titulo ante="De la cocina a su mesa">
@@ -428,199 +419,6 @@ export function FranjaParallax() {
             Nuestro equipo prepara frente a usted la cocina de un país diferente cada semana.
           </p>
         </Revelar>
-      </div>
-    </section>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Tarjeta de fidelidad
-// ---------------------------------------------------------------------------
-
-/** Cuántas visitas hacen falta para el premio. Ajustable. */
-const SELLOS = 10
-/** Cuántos sellos se ven marcados en la tarjeta de muestra. */
-const SELLOS_MUESTRA = 7
-
-const BENEFICIOS = [
-  { icono: CalendarCheck, t: 'Cada visita suma un sello', d: 'Muestre su tarjeta al pagar y la caja le marca el sello.' },
-  { icono: Gift, t: `Al sello ${SELLOS}, la casa invita`, d: 'Un plato fuerte por cuenta de El Patio.' },
-  { icono: Cake, t: 'Postre de cumpleaños', d: 'En su mes, el postre corre por nuestra cuenta.' },
-  { icono: Star, t: 'Prioridad en reservas', d: 'Las fechas especiales se llenan; los socios eligen primero.' },
-]
-
-function Tarjeta({ nombre }: { nombre: string }) {
-  // La tarjeta se inclina siguiendo el cursor, con un resorte para que no tiemble.
-  const mx = useMotionValue(0)
-  const my = useMotionValue(0)
-  const rotX = useSpring(useTransform(my, [-0.5, 0.5], [12, -12]), { stiffness: 150, damping: 15 })
-  const rotY = useSpring(useTransform(mx, [-0.5, 0.5], [-14, 14]), { stiffness: 150, damping: 15 })
-  const brilloX = useTransform(mx, [-0.5, 0.5], ['0%', '100%'])
-  const reflejo = useTransform(
-    brilloX,
-    (x) => `radial-gradient(circle at ${x} 30%, rgba(227,202,132,0.25), transparent 55%)`,
-  )
-
-  function mover(e: PointerEvent<HTMLDivElement>) {
-    const r = e.currentTarget.getBoundingClientRect()
-    mx.set((e.clientX - r.left) / r.width - 0.5)
-    my.set((e.clientY - r.top) / r.height - 0.5)
-  }
-  function soltar() {
-    mx.set(0)
-    my.set(0)
-  }
-
-  return (
-    <div className="[perspective:1200px]" onPointerMove={mover} onPointerLeave={soltar}>
-      <motion.div
-        style={{ rotateX: rotX, rotateY: rotY, transformStyle: 'preserve-3d' }}
-        animate={{ y: [0, -10, 0] }}
-        transition={{ y: { duration: 6, repeat: Infinity, ease: 'easeInOut' } }}
-        className="relative mx-auto aspect-[1.586] w-full max-w-md overflow-hidden rounded-3xl border border-oro-400/40 bg-gradient-to-br from-onix-700 via-onix-900 to-onix-950 p-6 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] sm:p-8"
-      >
-        {/* Reflejo que sigue al cursor y un destello que cruza de vez en cuando. */}
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{ background: reflejo }}
-        />
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-crema-50/15 to-transparent"
-          initial={{ left: '-40%' }}
-          animate={{ left: '140%' }}
-          transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 4, ease: 'easeInOut' }}
-        />
-        <img src={`${import.meta.env.BASE_URL}emblema.png`} alt="" aria-hidden className="pointer-events-none absolute -right-10 -top-10 w-48 opacity-[0.07]" />
-
-        <div className="relative flex h-full flex-col justify-between">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="font-marca text-lg tracking-[0.3em] text-crema-50 sm:text-xl">EL PATIO</p>
-              <p className="mt-0.5 text-[0.55rem] uppercase tracking-[0.4em] text-oro-400">Club de la casa</p>
-            </div>
-            <div className="h-8 w-11 rounded-md bg-gradient-to-br from-oro-300 via-oro-500 to-oro-700 opacity-90" aria-hidden />
-          </div>
-
-          {/* Los sellos se marcan uno tras otro cuando la tarjeta entra en pantalla. */}
-          <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
-            {Array.from({ length: SELLOS }).map((_, k) => {
-              const marcado = k < SELLOS_MUESTRA
-              const premio = k === SELLOS - 1
-              return (
-                <motion.span
-                  key={k}
-                  className={`grid aspect-square place-items-center rounded-full border ${
-                    marcado
-                      ? 'border-oro-400 bg-oro-500/90 text-onix-950'
-                      : premio
-                        ? 'border-dashed border-oro-400/70 text-oro-300'
-                        : 'border-crema-100/20 text-crema-100/30'
-                  }`}
-                  initial={marcado ? { scale: 0, rotate: -90 } : { opacity: 0 }}
-                  whileInView={marcado ? { scale: 1, rotate: 0 } : { opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.4 + k * 0.12, type: 'spring', stiffness: 260, damping: 14 }}
-                >
-                  {premio ? (
-                    <Gift className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
-                  ) : marcado ? (
-                    <Star className="h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" aria-hidden />
-                  ) : (
-                    <span className="text-[0.6rem]">{k + 1}</span>
-                  )}
-                </motion.span>
-              )
-            })}
-          </div>
-
-          <div className="flex items-end justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-[0.55rem] uppercase tracking-[0.3em] text-crema-100/50">Socio</p>
-              <p className="truncate font-titulo text-xl text-crema-50 sm:text-2xl">{nombre.trim() || 'Su nombre aquí'}</p>
-            </div>
-            <p className="shrink-0 font-mono text-xs tracking-widest text-oro-300/80">N.º 2026·0001</p>
-          </div>
-        </div>
-      </motion.div>
-    </div>
-  )
-}
-
-export function TarjetaFidelidad({ whatsapp }: { whatsapp: string }) {
-  const [nombre, setNombre] = useState('')
-  const [celular, setCelular] = useState('')
-
-  function pedir(e: FormEvent) {
-    e.preventDefault()
-    const texto = `Hola, quiero mi tarjeta del Club El Patio.\nNombre: ${nombre.trim()}\nCelular: ${celular.trim()}`
-    window.open(enlaceWhatsApp(whatsapp, texto), '_blank', 'noopener,noreferrer')
-  }
-
-  return (
-    <section id="club" className="relative scroll-mt-16 overflow-hidden border-t border-oro-500/15 py-24 sm:py-32">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_30%,rgba(192,154,51,0.16),transparent_55%)]" />
-      <div className="relative mx-auto grid max-w-6xl gap-16 px-5 sm:px-6 lg:grid-cols-2 lg:items-center">
-        <div>
-          <Revelar>
-            <Titulo ante="Club El Patio · Tarjeta de fidelidad">
-              Cada visita <It>suma</It>
-            </Titulo>
-          </Revelar>
-          <Revelar retraso={0.1}>
-            <p className="mt-6 max-w-lg text-base leading-relaxed text-crema-100/70 sm:text-lg">
-              Quien vuelve a El Patio se nota. Pida su tarjeta gratis, junte sellos con cada cena y deje que la casa
-              le devuelva el gusto.
-            </p>
-          </Revelar>
-          <ul className="mt-9 grid gap-4 sm:grid-cols-2">
-            {BENEFICIOS.map(({ icono: Icono, t, d }, k) => (
-              <Revelar key={t} retraso={0.15 + k * 0.07}>
-                <li className="tarjeta-viva h-full rounded-2xl border border-oro-500/15 bg-onix-900/60 p-5">
-                  <Icono className="h-5 w-5 text-oro-400" strokeWidth={1.5} aria-hidden />
-                  <p className="mt-3 font-titulo text-xl text-crema-100">{t}</p>
-                  <p className="mt-1 text-sm text-crema-100/60">{d}</p>
-                </li>
-              </Revelar>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <Revelar retraso={0.1}>
-            <Tarjeta nombre={nombre} />
-          </Revelar>
-          <Revelar retraso={0.2}>
-            <form onSubmit={pedir} className="mx-auto mt-10 grid max-w-md gap-3">
-              <input
-                required
-                value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
-                placeholder="Nombre completo"
-                autoComplete="name"
-                className="min-h-toque rounded-xl border border-crema-100/15 bg-onix-900/70 px-4 text-crema-100 outline-none transition placeholder:text-crema-100/35 focus:border-oro-400"
-              />
-              <input
-                required
-                type="tel"
-                value={celular}
-                onChange={(e) => setCelular(e.target.value)}
-                placeholder="Celular / WhatsApp"
-                autoComplete="tel"
-                className="min-h-toque rounded-xl border border-crema-100/15 bg-onix-900/70 px-4 text-crema-100 outline-none transition placeholder:text-crema-100/35 focus:border-oro-400"
-              />
-              <button
-                type="submit"
-                className="boton-brillo mt-1 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-oro-500 px-6 text-sm font-semibold uppercase tracking-[0.16em] text-onix-950 hover:bg-oro-400"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden />
-                Quiero mi tarjeta
-              </button>
-              <p className="text-center text-xs text-crema-100/40">Le confirmamos por WhatsApp. Es gratis.</p>
-            </form>
-          </Revelar>
-        </div>
       </div>
     </section>
   )

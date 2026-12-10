@@ -29,7 +29,6 @@ import {
   FranjaParallax,
   PlatosEnMovimiento,
   PortadaViva,
-  TarjetaFidelidad,
 } from './InicioVivo'
 
 const SALUDO = `Hola, quisiera reservar una mesa en ${RESTAURANTE.nombreCompleto}.`
@@ -204,8 +203,6 @@ export default function Inicio() {
       <Cinta />
 
       <PlatosEnMovimiento />
-
-      <TarjetaFidelidad whatsapp={ficha.whatsapp} />
 
       {/* ---------------- Lo que esta pasando ----------------
           Promociones y eventos. Solo aparece si hay algo que anunciar: una
